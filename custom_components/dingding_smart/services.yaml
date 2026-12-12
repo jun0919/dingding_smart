@@ -1,0 +1,18 @@
+unlock:
+  name: 远程开锁
+  description: 通过叮叮智能云端下发一次开锁指令。
+  fields:
+    device_id:
+      name: 设备
+      description: 要开锁的设备（推荐）。
+      required: false
+      selector:
+        device:
+          integration: dingding_smart
+    uid:
+      name: 设备 UID
+      description: 设备 uid，与 device_id 二选一。
+      required: false
+      example: "1234567890"
+      selector:
+        text:

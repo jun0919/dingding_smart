@@ -1,0 +1,87 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "叮叮智能账号",
+        "description": "填写叮叮智能 App 中使用的账号。凭据只保存在本地 config entry 中。",
+        "data": {
+          "region": "服务器区域",
+          "email": "账号（邮箱/手机号）",
+          "password": "密码"
+        },
+        "data_description": {
+          "region": "与 App 登录时选择的区域保持一致，中国大陆通常是 chn。"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "账号或密码错误",
+      "cannot_connect": "无法连接叮叮智能服务器",
+      "no_devices": "该账号下没有设备"
+    },
+    "abort": {
+      "already_configured": "该账号已经添加过了"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "叮叮智能选项",
+        "data": {
+          "doorbell_seconds": "门铃响铃状态保持秒数"
+        },
+        "data_description": {
+          "doorbell_seconds": "有人按门铃后，二值传感器保持“开”的时长。"
+        }
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "event": {
+        "name": "事件"
+      }
+    },
+    "binary_sensor": {
+      "doorbell": {
+        "name": "门铃"
+      },
+      "online": {
+        "name": "在线"
+      }
+    },
+    "sensor": {
+      "battery": {
+        "name": "电量"
+      },
+      "last_event": {
+        "name": "最近事件"
+      }
+    }
+  },
+  "selector": {
+    "region": {
+      "options": {
+        "chn": "中国 (chniot)",
+        "usa": "北美 (usaiot)",
+        "eur": "欧洲 (euriot)"
+      }
+    }
+  },
+  "services": {
+    "unlock": {
+      "name": "远程开锁",
+      "description": "调用云端接口下发一次开锁指令。",
+      "fields": {
+        "device_id": {
+          "name": "设备",
+          "description": "要开锁的设备。"
+        },
+        "uid": {
+          "name": "设备 UID",
+          "description": "设备的 uid，与 device_id 二选一。"
+        }
+      }
+    }
+  }
+}
