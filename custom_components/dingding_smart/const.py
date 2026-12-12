@@ -218,6 +218,9 @@ EVENT_TYPE_LABELS: dict[str, str] = {
 # The event log is the only reliable source. 3 s keeps the doorbell usable;
 # raise it in the options if the account ever gets rate limited.
 DEFAULT_POLL_INTERVAL = 3
+DEFAULT_NIGHT_START = "23:00:00"
+DEFAULT_NIGHT_END = "07:00:00"
+DEFAULT_NIGHT_INTERVAL = 5
 EVENT_SCAN_INTERVAL = timedelta(seconds=DEFAULT_POLL_INTERVAL)
 # Device list / battery only needs a slow refresh.
 DEVICE_LIST_TTL = 300
@@ -228,6 +231,9 @@ CONF_EMAIL = "email"
 CONF_PASSWORD = "password"
 CONF_DOORBELL_SECONDS = "doorbell_seconds"
 CONF_POLL_INTERVAL = "poll_interval"
+CONF_NIGHT_START = "night_start"
+CONF_NIGHT_END = "night_end"
+CONF_NIGHT_INTERVAL = "night_interval"
 CONF_RINGTONE_OFF = "only_doorbell"
 
 SERVICE_UNLOCK = "unlock"

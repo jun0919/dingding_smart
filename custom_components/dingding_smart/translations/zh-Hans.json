@@ -29,11 +29,17 @@
         "title": "叮叮智能选项",
         "data": {
           "doorbell_seconds": "门铃响铃状态保持秒数",
-          "poll_interval": "事件轮询间隔（秒）"
+          "poll_interval": "白天轮询间隔（秒）",
+          "night_start": "夜间开始时间",
+          "night_end": "夜间结束时间",
+          "night_interval": "夜间轮询间隔（秒）"
         },
         "data_description": {
           "doorbell_seconds": "有人按门铃后，二值传感器保持“开”的时长。",
-          "poll_interval": "每隔多少秒查询一次云端事件历史。默认 3 秒，门铃延迟最长就是这个值。调大会降低请求频率，但延迟变长。"
+          "poll_interval": "夜间时段之外的轮询间隔。默认 3 秒，门铃延迟最长就是这个值。",
+          "night_start": "夜间时段起点，可以跨午夜（例如 23:00 到 07:00）。",
+          "night_end": "夜间时段终点。与开始时间相同则视为不启用夜间时段。",
+          "night_interval": "夜间时段内使用的轮询间隔。默认 5 秒，夜间活动少可以调大省请求。"
         }
       }
     }

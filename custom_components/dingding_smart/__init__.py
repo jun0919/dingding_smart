@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from datetime import timedelta
 
 import voluptuous as vol
 
@@ -20,9 +19,15 @@ from homeassistant.helpers.typing import ConfigType
 from .api import DingdingApi, DingdingApiError, DingdingAuthError
 from .const import (
     CONF_EMAIL,
+    CONF_NIGHT_END,
+    CONF_NIGHT_INTERVAL,
+    CONF_NIGHT_START,
     CONF_PASSWORD,
     CONF_POLL_INTERVAL,
     CONF_REGION,
+    DEFAULT_NIGHT_END,
+    DEFAULT_NIGHT_INTERVAL,
+    DEFAULT_NIGHT_START,
     DEFAULT_POLL_INTERVAL,
     DOMAIN,
     EVENT_TYPE_LABELS,
@@ -104,10 +109,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     except DingdingApiError as err:
         raise ConfigEntryNotReady(f"cannot reach the dingding cloud: {err}") from err
 
-    coordinator = DingdingCoordinator(hass, api)
-    coordinator.update_interval = timedelta(
-        seconds=entry.options.get(CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL)
+    options = entry.options
+    coordinator = DingdingCoordinator(
+        hass,
+        api,
+        day_interval=options.get(CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL),
+        night_start=options.get(CONF_NIGHT_START, DEFAULT_NIGHT_START),
+        night_end=options.get(CONF_NIGHT_END, DEFAULT_NIGHT_END),
+        night_interval=options.get(CONF_NIGHT_INTERVAL, DEFAULT_NIGHT_INTERVAL),
     )
+    coordinator.update_interval = coordinator.current_interval()
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     hass.data[DOMAIN][entry.entry_id] = coordinator

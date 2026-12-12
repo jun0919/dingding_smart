@@ -20,15 +20,22 @@ from homeassistant.helpers.selector import (
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
+    TimeSelector,
 )
 
 from .api import DingdingApi, DingdingApiError, DingdingAuthError
 from .const import (
     CONF_DOORBELL_SECONDS,
     CONF_EMAIL,
+    CONF_NIGHT_END,
+    CONF_NIGHT_INTERVAL,
+    CONF_NIGHT_START,
     CONF_POLL_INTERVAL,
     CONF_PASSWORD,
     CONF_REGION,
+    DEFAULT_NIGHT_END,
+    DEFAULT_NIGHT_INTERVAL,
+    DEFAULT_NIGHT_START,
     DEFAULT_POLL_INTERVAL,
     DOORBELL_ON_SECONDS,
     DOMAIN,
@@ -139,6 +146,28 @@ class DingdingOptionsFlow(OptionsFlow):
                         CONF_POLL_INTERVAL,
                         default=self.config_entry.options.get(
                             CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL
+                        ),
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=1, max=600, step=1, mode=NumberSelectorMode.BOX
+                        )
+                    ),
+                    vol.Required(
+                        CONF_NIGHT_START,
+                        default=self.config_entry.options.get(
+                            CONF_NIGHT_START, DEFAULT_NIGHT_START
+                        ),
+                    ): TimeSelector(),
+                    vol.Required(
+                        CONF_NIGHT_END,
+                        default=self.config_entry.options.get(
+                            CONF_NIGHT_END, DEFAULT_NIGHT_END
+                        ),
+                    ): TimeSelector(),
+                    vol.Required(
+                        CONF_NIGHT_INTERVAL,
+                        default=self.config_entry.options.get(
+                            CONF_NIGHT_INTERVAL, DEFAULT_NIGHT_INTERVAL
                         ),
                     ): NumberSelector(
                         NumberSelectorConfig(

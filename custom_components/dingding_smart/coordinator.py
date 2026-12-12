@@ -4,14 +4,25 @@ from __future__ import annotations
 
 import logging
 import time
+from datetime import time as dt_time
+from datetime import timedelta
 from typing import Any
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
 from .api import Device, DingdingApi, DingdingApiError, DingdingAuthError
-from .const import DEVICE_LIST_TTL, DOMAIN, EVENT_SCAN_INTERVAL
+from .const import (
+    DEFAULT_NIGHT_END,
+    DEFAULT_NIGHT_INTERVAL,
+    DEFAULT_NIGHT_START,
+    DEFAULT_POLL_INTERVAL,
+    DEVICE_LIST_TTL,
+    DOMAIN,
+    EVENT_SCAN_INTERVAL,
+)
 from .push import PushEvent
 
 _LOGGER = logging.getLogger(__name__)
@@ -25,7 +36,16 @@ _MAX_TRACKED = 500
 class DingdingCoordinator(DataUpdateCoordinator[dict[str, Device]]):
     """Holds devices and the most recent event per device."""
 
-    def __init__(self, hass: HomeAssistant, api: DingdingApi) -> None:
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        api: DingdingApi,
+        *,
+        day_interval: int = DEFAULT_POLL_INTERVAL,
+        night_start: str = DEFAULT_NIGHT_START,
+        night_end: str = DEFAULT_NIGHT_END,
+        night_interval: int = DEFAULT_NIGHT_INTERVAL,
+    ) -> None:
         super().__init__(
             hass,
             _LOGGER,
@@ -33,6 +53,10 @@ class DingdingCoordinator(DataUpdateCoordinator[dict[str, Device]]):
             update_interval=EVENT_SCAN_INTERVAL,
         )
         self.api = api
+        self.day_interval = max(1, int(day_interval))
+        self.night_interval = max(1, int(night_interval))
+        self.night_start = _parse_time(night_start, DEFAULT_NIGHT_START)
+        self.night_end = _parse_time(night_end, DEFAULT_NIGHT_END)
         self.last_events: dict[str, PushEvent] = {}
         self._unknown_uid_refresh_scheduled = False
         self._devices: list[Device] = []
@@ -46,7 +70,15 @@ class DingdingCoordinator(DataUpdateCoordinator[dict[str, Device]]):
     async def _async_update_data(self) -> dict[str, Device]:
         await self._async_refresh_devices()
         await self._async_poll_events()
+        # Re-arm the timer with whichever interval applies to the current hour.
+        self.update_interval = self.current_interval()
         return {device.uid: device for device in self._devices}
+
+    def current_interval(self) -> timedelta:
+        """Interval for right now: the night value inside the window, else day."""
+        if _in_window(dt_util.now().time(), self.night_start, self.night_end):
+            return timedelta(seconds=self.night_interval)
+        return timedelta(seconds=self.day_interval)
 
     async def _async_refresh_devices(self) -> None:
         fresh = time.monotonic() - self._devices_fetched_at < DEVICE_LIST_TTL
@@ -149,3 +181,25 @@ class DingdingCoordinator(DataUpdateCoordinator[dict[str, Device]]):
             "image_url": event.image_url,
             "timestamp": event.timestamp,
         }
+
+
+def _parse_time(value: Any, fallback: str) -> dt_time:
+    """Parse "HH:MM" / "HH:MM:SS" into a time object."""
+    if isinstance(value, dt_time):
+        return value
+    text = str(value or fallback)
+    for fmt in ("%H:%M:%S", "%H:%M"):
+        try:
+            return dt_time.fromisoformat(text)
+        except ValueError:
+            continue
+    return dt_time.fromisoformat(fallback)
+
+
+def _in_window(now: dt_time, start: dt_time, end: dt_time) -> bool:
+    """True when now falls inside [start, end), wrapping past midnight."""
+    if start == end:
+        return False
+    if start < end:
+        return start <= now < end
+    return now >= start or now < end
