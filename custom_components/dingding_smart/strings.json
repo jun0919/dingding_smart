@@ -28,10 +28,12 @@
       "init": {
         "title": "叮叮智能选项",
         "data": {
-          "doorbell_seconds": "门铃响铃状态保持秒数"
+          "doorbell_seconds": "门铃响铃状态保持秒数",
+          "poll_interval": "事件轮询间隔（秒）"
         },
         "data_description": {
-          "doorbell_seconds": "有人按门铃后，二值传感器保持“开”的时长。"
+          "doorbell_seconds": "有人按门铃后，二值传感器保持“开”的时长。",
+          "poll_interval": "每隔多少秒查询一次云端事件历史。默认 3 秒，门铃延迟最长就是这个值。调大会降低请求频率，但延迟变长。"
         }
       }
     }

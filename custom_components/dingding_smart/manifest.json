@@ -1,16 +1,14 @@
 {
   "domain": "dingding_smart",
   "name": "叮叮智能 (Dingding Smart)",
-  "codeowners": [
-    "@jun0919"
-  ],
+  "codeowners": [],
   "config_flow": true,
-  "documentation": "https://github.com/jun0919/dingding_smart",
+  "documentation": "https://github.com/your/dingding_smart",
   "integration_type": "hub",
   "iot_class": "cloud_push",
-  "issue_tracker": "https://github.com/jun0919/dingding_smart/issues",
+  "issue_tracker": "https://github.com/your/dingding_smart/issues",
   "requirements": [
     "cryptography>=41.0.0"
   ],
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

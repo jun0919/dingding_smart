@@ -215,8 +215,10 @@ EVENT_TYPE_LABELS: dict[str, str] = {
 # ---------------------------------------------------------------------------
 # Tunables
 # ---------------------------------------------------------------------------
-# The event log is the only reliable source: poll it every 10 s.
-EVENT_SCAN_INTERVAL = timedelta(seconds=10)
+# The event log is the only reliable source. 3 s keeps the doorbell usable;
+# raise it in the options if the account ever gets rate limited.
+DEFAULT_POLL_INTERVAL = 3
+EVENT_SCAN_INTERVAL = timedelta(seconds=DEFAULT_POLL_INTERVAL)
 # Device list / battery only needs a slow refresh.
 DEVICE_LIST_TTL = 300
 DOORBELL_ON_SECONDS = 30
@@ -225,6 +227,7 @@ CONF_REGION = "region"
 CONF_EMAIL = "email"
 CONF_PASSWORD = "password"
 CONF_DOORBELL_SECONDS = "doorbell_seconds"
+CONF_POLL_INTERVAL = "poll_interval"
 CONF_RINGTONE_OFF = "only_doorbell"
 
 SERVICE_UNLOCK = "unlock"

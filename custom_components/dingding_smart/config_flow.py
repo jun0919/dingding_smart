@@ -26,8 +26,10 @@ from .api import DingdingApi, DingdingApiError, DingdingAuthError
 from .const import (
     CONF_DOORBELL_SECONDS,
     CONF_EMAIL,
+    CONF_POLL_INTERVAL,
     CONF_PASSWORD,
     CONF_REGION,
+    DEFAULT_POLL_INTERVAL,
     DOORBELL_ON_SECONDS,
     DOMAIN,
     REGION_CHN,
@@ -132,7 +134,17 @@ class DingdingOptionsFlow(OptionsFlow):
                         NumberSelectorConfig(
                             min=1, max=600, step=1, mode=NumberSelectorMode.BOX
                         )
-                    )
+                    ),
+                    vol.Required(
+                        CONF_POLL_INTERVAL,
+                        default=self.config_entry.options.get(
+                            CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL
+                        ),
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=1, max=600, step=1, mode=NumberSelectorMode.BOX
+                        )
+                    ),
                 }
             ),
         )
