@@ -98,14 +98,21 @@ class Device:
     @classmethod
     def from_api(cls, item: dict[str, Any]) -> "Device":
         # Owned devices expose the serial as "uid"; devices shared with us use
-        # "duid" for the serial and "suid" for the owner's account id.
-        uid = str(
-            item.get("duid")
-            or item.get("uid")
-            or item.get("device")
-            or item.get("id")
-            or ""
-        )
+        # "duid" for the serial and "suid" for the owner's account id. The
+        # "device" field is a per-account index ("9"), never a serial.
+        uid = str(item.get("duid") or item.get("uid") or "")
+        if not uid:
+            fallback = str(item.get("device") or item.get("id") or "")
+            _LOGGER.warning(
+                "device entry has neither uid nor duid, falling back to %r; "
+                "events will probably not match this device",
+                fallback,
+            )
+            uid = fallback
+        elif not _looks_like_serial(uid):
+            _LOGGER.warning(
+                "device serial %r looks unusual, event matching may fail", uid
+            )
         name = str(
             item.get("name")
             or item.get("group_name")
@@ -121,6 +128,13 @@ class Device:
             rssi=_as_int(item.get("rssi")),
             raw=item,
         )
+
+
+def _looks_like_serial(value: str) -> bool:
+    """Vendor serials are long alphanumeric strings, not short indexes."""
+    if len(value) < 6:
+        return False
+    return any(ch.isalpha() for ch in value)
 
 
 def _as_int(value: Any) -> int | None:
@@ -242,7 +256,7 @@ class DingdingApi:
                 }
                 path = "/v2/api/user/login/sign"
             except Exception as err:  # noqa: BLE001 - mirrors the app fallback
-                _LOGGER.debug("RSA envelope failed (%s), using plain login", err)
+                _LOGGER.warning("RSA envelope failed (%s), falling back to plain login", err)
                 body = inner
                 path = "/v2/api/user/login/new"
 

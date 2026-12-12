@@ -9,7 +9,11 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, callback
-from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
+from homeassistant.exceptions import (
+    ConfigEntryAuthFailed,
+    ConfigEntryNotReady,
+    HomeAssistantError,
+)
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -104,8 +108,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     try:
         await api.async_login()
     except DingdingAuthError as err:
-        _LOGGER.error("login rejected: %s", err)
-        return False
+        # Let HA keep the entry and surface a re-auth prompt instead of
+        # silently leaving the integration unloaded.
+        raise ConfigEntryAuthFailed(f"login rejected: {err}") from err
     except DingdingApiError as err:
         raise ConfigEntryNotReady(f"cannot reach the dingding cloud: {err}") from err
 

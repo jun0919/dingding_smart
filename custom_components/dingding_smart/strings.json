@@ -12,6 +12,13 @@
         "data_description": {
           "region": "与 App 登录时选择的区域保持一致，中国大陆通常是 chn。"
         }
+      },
+      "reauth_confirm": {
+        "title": "重新登录叮叮智能",
+        "description": "账号 {email} 的登录凭据已失效，请重新输入密码。",
+        "data": {
+          "password": "密码"
+        }
       }
     },
     "error": {
@@ -20,7 +27,9 @@
       "no_devices": "该账号下没有设备"
     },
     "abort": {
-      "already_configured": "该账号已经添加过了"
+      "already_configured": "该账号已经添加过了",
+      "reauth_successful": "重新认证成功",
+      "reauth_failed": "重新认证失败"
     }
   },
   "options": {

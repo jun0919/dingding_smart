@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import logging
 import time
-from datetime import time as dt_time
 from datetime import timedelta
 from typing import Any
 
@@ -24,6 +23,7 @@ from .const import (
     EVENT_SCAN_INTERVAL,
 )
 from .push import PushEvent
+from .schedule import interval_for, parse_time
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -55,8 +55,8 @@ class DingdingCoordinator(DataUpdateCoordinator[dict[str, Device]]):
         self.api = api
         self.day_interval = max(1, int(day_interval))
         self.night_interval = max(1, int(night_interval))
-        self.night_start = _parse_time(night_start, DEFAULT_NIGHT_START)
-        self.night_end = _parse_time(night_end, DEFAULT_NIGHT_END)
+        self.night_start = parse_time(night_start, DEFAULT_NIGHT_START)
+        self.night_end = parse_time(night_end, DEFAULT_NIGHT_END)
         self.last_events: dict[str, PushEvent] = {}
         self._unknown_uid_refresh_scheduled = False
         self._devices: list[Device] = []
@@ -76,9 +76,13 @@ class DingdingCoordinator(DataUpdateCoordinator[dict[str, Device]]):
 
     def current_interval(self) -> timedelta:
         """Interval for right now: the night value inside the window, else day."""
-        if _in_window(dt_util.now().time(), self.night_start, self.night_end):
-            return timedelta(seconds=self.night_interval)
-        return timedelta(seconds=self.day_interval)
+        return interval_for(
+            dt_util.now(),
+            day_interval=self.day_interval,
+            night_interval=self.night_interval,
+            night_start=self.night_start,
+            night_end=self.night_end,
+        )
 
     async def _async_refresh_devices(self) -> None:
         fresh = time.monotonic() - self._devices_fetched_at < DEVICE_LIST_TTL
@@ -182,24 +186,3 @@ class DingdingCoordinator(DataUpdateCoordinator[dict[str, Device]]):
             "timestamp": event.timestamp,
         }
 
-
-def _parse_time(value: Any, fallback: str) -> dt_time:
-    """Parse "HH:MM" / "HH:MM:SS" into a time object."""
-    if isinstance(value, dt_time):
-        return value
-    text = str(value or fallback)
-    for fmt in ("%H:%M:%S", "%H:%M"):
-        try:
-            return dt_time.fromisoformat(text)
-        except ValueError:
-            continue
-    return dt_time.fromisoformat(fallback)
-
-
-def _in_window(now: dt_time, start: dt_time, end: dt_time) -> bool:
-    """True when now falls inside [start, end), wrapping past midnight."""
-    if start == end:
-        return False
-    if start < end:
-        return start <= now < end
-    return now >= start or now < end
