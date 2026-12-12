@@ -1,7 +1,0 @@
-{
-  "name": "Dingding Smart 叮叮智能",
-  "domains": ["dingding_smart"],
-  "homeassistant": "2024.6.0",
-  "iot_class": "Cloud Push",
-  "render_readme": true
-}
